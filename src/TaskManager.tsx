@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TaskItem from "./TaskItem";
 
 type Task = {
   id: number;
@@ -11,64 +12,67 @@ function TaskManager() {
     { id: 1, title: "Clean desk", completed: false },
     { id: 2, title: "Wash car", completed: false },
   ]);
+
   const [newTask, setNewTask] = useState("");
+
+  const handleToggle = (id: number) => {
+    setTasks(
+      tasks.map((task) => {
+        if (task.id === id) {
+          return {
+            ...task,
+            completed: !task.completed,
+          };
+        }
+
+        return task;
+      }),
+    );
+  };
+
+  const handleDelete = (id: number) => {
+    setTasks(tasks.filter((task) => task.id !== id));
+  };
+
+  const handleAddTask = () => {
+    if (newTask.trim() === "") {
+      return;
+    }
+
+    setTasks([
+      ...tasks,
+      {
+        id: tasks.length + 1,
+        title: newTask,
+        completed: false,
+      },
+    ]);
+
+    setNewTask("");
+  };
 
   return (
     <>
       <h1>Task Manager</h1>
+
       <ul>
         {tasks.map((task) => (
-          <li key={task.id}>
-            {task.title} - {task.completed ? "Complete" : "Incomplete"}
-            <button
-              onClick={() => {
-                setTasks(
-                  tasks.map((t) => {
-                    if (t.id === task.id) {
-                      return {
-                        ...t,
-                        completed: !t.completed,
-                      };
-                    }
-                    return t;
-                  }),
-                );
-              }}
-            >
-              Toggle
-            </button>
-            <button
-              onClick={() => {
-                setTasks(tasks.filter((tf) => tf.id !== task.id));
-              }}
-            >
-              Delete
-            </button>
-          </li>
+          <TaskItem
+            key={task.id}
+            task={task}
+            onToggle={handleToggle}
+            onDelete={handleDelete}
+          />
         ))}
       </ul>
+
       <input
         value={newTask}
-        onChange={(e) => {
-          setNewTask(e.target.value);
-        }}
+        onChange={(e) => setNewTask(e.target.value)}
         placeholder="Enter new task..."
-      ></input>
-      <button
-        onClick={() => {
-          if (newTask.trim() === "") {
-            return;
-          }
+      />
 
-          setTasks([
-            ...tasks,
-            { id: tasks.length + 1, title: newTask, completed: false },
-          ]);
-          setNewTask("");
-        }}
-      >
-        Add Task
-      </button>
+      <button onClick={handleAddTask}>Add Task</button>
     </>
   );
 }
