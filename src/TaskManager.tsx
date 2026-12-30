@@ -6,14 +6,15 @@ type Task = {
   title: string;
   completed: boolean;
 };
+type Filter = "all" | "active" | "completed";
 
 function TaskManager() {
   const [tasks, setTasks] = useState<Task[]>([
     { id: 1, title: "Clean desk", completed: false },
     { id: 2, title: "Wash car", completed: false },
   ]);
-
   const [newTask, setNewTask] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
 
   const handleToggle = (id: number) => {
     setTasks(
@@ -24,22 +25,18 @@ function TaskManager() {
             completed: !task.completed,
           };
         }
-
         return task;
       }),
     );
   };
-
   const handleDelete = (id: number) => {
     setTasks(tasks.filter((task) => task.id !== id));
   };
-
   const handleAddTask = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (newTask.trim() === "") {
       return;
     }
-
     setTasks([
       ...tasks,
       {
@@ -48,16 +45,33 @@ function TaskManager() {
         completed: false,
       },
     ]);
-
     setNewTask("");
   };
+  const filteredTasks = tasks.filter((task) => {
+    if (filter === "active") {
+      return !task.completed;
+    }
+    if (filter === "completed") {
+      return task.completed;
+    }
+    return true;
+  });
+  const activeTaskCount = tasks.filter((task) => !task.completed).length;
 
   return (
     <>
       <h1>Task Manager</h1>
+      <p>
+        {activeTaskCount} {activeTaskCount === 1 ? "task" : "tasks"} remaining
+      </p>
+      <div>
+        <button onClick={() => setFilter("all")}>All</button>
+        <button onClick={() => setFilter("active")}>Active</button>
+        <button onClick={() => setFilter("completed")}>Completed</button>
+      </div>
 
       <ul>
-        {tasks.map((task) => (
+        {filteredTasks.map((task) => (
           <TaskItem
             key={task.id}
             task={task}
