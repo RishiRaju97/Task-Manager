@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import TaskItem from "./TaskItem";
 
 type Task = {
@@ -34,7 +34,8 @@ function TaskManager() {
     setTasks(tasks.filter((task) => task.id !== id));
   };
 
-  const handleAddTask = () => {
+  const handleAddTask = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (newTask.trim() === "") {
       return;
     }
@@ -42,7 +43,7 @@ function TaskManager() {
     setTasks([
       ...tasks,
       {
-        id: tasks.length + 1,
+        id: Math.max(...tasks.map((task) => task.id)) + 1,
         title: newTask,
         completed: false,
       },
@@ -66,13 +67,15 @@ function TaskManager() {
         ))}
       </ul>
 
-      <input
-        value={newTask}
-        onChange={(e) => setNewTask(e.target.value)}
-        placeholder="Enter new task..."
-      />
+      <form onSubmit={handleAddTask}>
+        <input
+          value={newTask}
+          onChange={(e) => setNewTask(e.target.value)}
+          placeholder="Enter new task..."
+        />
 
-      <button onClick={handleAddTask}>Add Task</button>
+        <button type="submit">Add Task</button>
+      </form>
     </>
   );
 }
